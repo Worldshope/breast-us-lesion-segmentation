@@ -1,5 +1,3 @@
-# prepare_data_new.py
-
 import os
 import cv2
 import numpy as np
@@ -7,6 +5,8 @@ import nibabel as nib
 from tqdm import tqdm
 import json
 import glob
+import random
+
 
 # ============================================
 # PATHS - UPDATE THESE
@@ -20,7 +20,6 @@ breast_masks = r"/data/users/dataset/Datasets/BrEaST-Lesions_USG-images/BrEaST-L
 # nnU-Net directories
 nnunet_raw = r"/data/users/dataset/nnUNet_raw"
 
-
 DATASET_ID = 3
 DATASET_NAME = "BUSBRA_resized"
 dataset_path = os.path.join(nnunet_raw, f"Dataset{DATASET_ID:03d}_{DATASET_NAME}")
@@ -32,15 +31,15 @@ for subfolder in ["imagesTr", "labelsTr", "imagesTs", "labelsTs"]:
 # ============================================
 # HELPER FUNCTIONS
 # ============================================
-TARGET_H, TARGET_W = 320, 320 #resized
+TARGET_H, TARGET_W = 320, 320
 
 def save_as_nifti(img_array, output_path, is_mask=False):
     if is_mask:
         data = img_array.astype(np.uint8)
-        interp = cv2.INTER_NEAREST   # nearest-neighbor for the mask
+        interp = cv2.INTER_NEAREST   # nearest-neighbor for mask
     else:
         data = img_array.astype(np.float32)
-        interp = cv2.INTER_LINEAR    # bilinear for the image
+        interp = cv2.INTER_LINEAR    
 
     # --- STANDARDIZE RESIZE ---
     data = cv2.resize(data, (TARGET_W, TARGET_H), interpolation=interp)
@@ -77,10 +76,10 @@ missing_masks = []
 
 for img_f in tqdm(busbra_img_files, desc="BUS-BRA conversion"):
     mask_f = img_f.replace("bus_", "mask_")
-
+    
     if mask_f in busbra_mask_files:
         case_id = img_f.split(".")[0].replace("-", "_")
-
+        
         # Read and normalize image
         img = cv2.imread(os.path.join(busbra_images, img_f), cv2.IMREAD_GRAYSCALE)
         if img is None:
@@ -88,13 +87,13 @@ for img_f in tqdm(busbra_img_files, desc="BUS-BRA conversion"):
             continue
         img = normalize_image(img)
         save_as_nifti(img, os.path.join(dataset_path, f"imagesTr/{case_id}_0000.nii.gz"))
-
+        
         # Read mask (keep 0-255 during load, let function handle interpolation)
         mask = cv2.imread(os.path.join(busbra_masks, mask_f), cv2.IMREAD_GRAYSCALE)
         if mask is None:
             print(f"Warning: Could not read {mask_f}")
             continue
-
+        
         save_as_nifti(mask, os.path.join(dataset_path, f"labelsTr/{case_id}.nii.gz"), is_mask=True)
         converted_count += 1
     else:
@@ -125,7 +124,7 @@ multi_mask_cases = 0
 for img_f in tqdm(breast_img_files, desc="BrEaST conversion"):
     base_name = img_f.split(".")[0]
     output_case_id = f"breast_{base_name}"
-
+    
     # Read and normalize image
     img = cv2.imread(os.path.join(breast_images, img_f), cv2.IMREAD_GRAYSCALE)
     if img is None:
@@ -133,16 +132,16 @@ for img_f in tqdm(breast_img_files, desc="BrEaST conversion"):
         continue
     img = normalize_image(img)
     save_as_nifti(img, os.path.join(dataset_path, f"imagesTs/{output_case_id}_0000.nii.gz"))
-
+    
     # Combine all masks for this image (keep 0-255 range for clean scaling)
     combined_mask = np.zeros_like(img, dtype=np.uint8)
-
+    
     if base_name in mask_dict:
         for mask_f in mask_dict[base_name]:
             mask = cv2.imread(os.path.join(breast_masks, mask_f), cv2.IMREAD_GRAYSCALE)
             if mask is not None:
                 combined_mask = np.maximum(combined_mask, mask)
-
+        
         if combined_mask.sum() > 0:
             save_as_nifti(combined_mask, os.path.join(dataset_path, f"labelsTs/{output_case_id}.nii.gz"), is_mask=True)
             converted_count += 1
@@ -183,5 +182,8 @@ with open(os.path.join(dataset_path, "dataset.json"), "w") as f:
 
 print(f"\n[SUCCESS] Data preparation completed for Dataset003: {dataset_path}")
 
-mask = nib.load("/data/users/dataset/nnUNet_raw/Dataset003_BUSBRA_resized/labelsTr/bus_0001_l.nii.gz").get_fdata()
-print("Unique Values:", np.unique(mask))
+check_dir = os.path.join(dataset_path, "labelsTr")
+sample_files = random.sample(os.listdir(check_dir), min(5, len(os.listdir(check_dir))))
+for f in sample_files:
+    m = nib.load(os.path.join(check_dir, f)).get_fdata()
+    print(f"{f}: unique values = {np.unique(m)}, shape = {m.shape}")
