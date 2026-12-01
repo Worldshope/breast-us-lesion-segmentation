@@ -62,7 +62,7 @@ python unetpp/plot_results.py --dices /path/to/results/breast_dices.npy --out_di
 - **Scale matters.** With native image sizes the nnU-Net external Dice was 66.4%; after resizing
   both datasets to 320x320 it was 76.8%. If your images differ strongly in scale or appearance
   (e.g. phantom images), performance may drop. Check outputs visually.
-- Trained weights are not included. Retraining nnU-Net takes several days.
+- Trained weights are not included. Retraining nnU-Net takes roughly one day on an NVIDIA RTX PRO 6000 (about 15.5 s per epoch, 1000 epochs, 5 folds).
 
 ## Known limitations
 - nnU-Net used its default random 5-fold split, not verified to be patient-wise (left/right
