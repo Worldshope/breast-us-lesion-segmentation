@@ -27,7 +27,7 @@ python training_new.py
 mkdir -p /data/users/dataset/nnUNet_predictions_resized
 nnUNetv2_predict \
   -i /data/users/dataset/nnUNet_raw/Dataset003_BUSBRA_resized/imagesTs \
-  -o /data/users/dataset/nnUNet_predictions_resized \
+  -o /data/users/dataset/nnUNet_predictions_v3 \
   -d Dataset003_BUSBRA_resized \
   -c 2d -f 0 1 2 3 4 -tr nnUNetTrainer -p nnUNetPlans
 
