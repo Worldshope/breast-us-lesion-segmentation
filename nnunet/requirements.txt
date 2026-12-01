@@ -1,5 +1,6 @@
-numpy
-opencv-python
-nibabel
-tqdm
-nnunetv2
+nnunetv2==2.8.1, 
+torch==2.12.1, 
+nibabel==5.4.2, 
+numpy==2.5.0, 
+opencv-python==4.13.0.92, 
+tqdm==4.68.3
