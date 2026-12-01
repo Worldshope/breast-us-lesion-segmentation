@@ -40,6 +40,9 @@ Edit the paths at the top of the scripts before running them.
 Key settings: 2D configuration, default plans, 320x320 input, 5-fold CV, 1000 epochs,
 5-fold ensemble at inference, no post-processing. Details: see the report.
 
+Requirements
+nnunetv2==2.8.1, torch==2.12.1, nibabel==5.4.2, numpy==2.5.0, opencv-python==4.13.0.92, tqdm==4.68.3
+
 ## UNet++ (ResNet34)
 Install: `pip install -r unetpp/requirements.txt`. `--busbra_dir` and `--breast_dir` must point to
 the folder that directly contains `Images/` and `Masks/`.
