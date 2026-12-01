@@ -1,11 +1,12 @@
 # nnU-Net v2 pipeline: commands used
 
 Adjust paths and the CUDA version to your machine.
+# torch 2.12.1 built for CUDA 13.0 (cu130), required for the RTX PRO 6000 Blackwell GPU
 
 ## 1. Environment
 python3 -m venv nnunet_env
 source nnunet_env/bin/activate
-pip install torch torchvision torchaudio --index-url https://download.pytorch.org/whl/cu118
+pip install torch torchvision torchaudio --index-url https://download.pytorch.org/whl/cu130
 pip install nnunetv2
 
 ## 2. Folders and environment variables (add to ~/.bashrc, then `source ~/.bashrc`)
