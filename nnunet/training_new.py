@@ -1,5 +1,3 @@
-#training_new.py
-
 import subprocess
 import os
 import sys
@@ -10,7 +8,7 @@ os.environ["nnUNet_preprocessed"] = r"/data/users/dataset/nnUNet_preprocessed"
 os.environ["nnUNet_results"] = r"/data/users/dataset/nnUNet_results"
 
 # Configuration
-DATASET_ID = "3"
+DATASET_ID = "3"          
 CONFIGURATION = "2d"
 FOLDS = [0, 1, 2, 3, 4]
 
